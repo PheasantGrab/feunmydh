@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>PC Bridge</title><link rel="icon" href="icon.png">
+<style>
+:root{--bg:#14112B;--bg2:#1C1840;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.11);
+--fg:#EEF0FF;--fg2:#A9ADD6;--a1:#8B9DFF;--a2:#5CE1E6;--ok:#6EE7B7;--bad:#FF7A7A;--warn:#FFC46B;
+--r-s:10px;--r-m:16px;--r-l:26px;--f:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--f);color:var(--fg);background:var(--bg);overflow:hidden;font-size:14px;-webkit-font-smoothing:antialiased}
+.aurora{position:fixed;inset:-20%;z-index:0;filter:blur(90px);opacity:.55;pointer-events:none;
+background:radial-gradient(40% 35% at 18% 20%,#3B2C8F 0,transparent 70%),radial-gradient(35% 30% at 85% 15%,#16536B 0,transparent 70%),radial-gradient(45% 40% at 70% 95%,#3A1F63 0,transparent 70%)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:232px 1fr;height:100vh}
+aside{padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:rgba(10,8,30,.35);border-right:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 22px}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--a1),var(--a2));display:grid;place-items:center}
+.brand b{font-size:16px;font-weight:650;letter-spacing:-.01em}.brand small{display:block;color:var(--fg2);font-size:11.5px}
+nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-s);color:var(--fg2);font-size:14px;position:relative;transition:background .15s,color .15s}
+nav button:hover{background:var(--glass);color:var(--fg)}
+nav button.on{background:var(--glass2);color:var(--fg)}
+nav button.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(var(--a1),var(--a2))}
+nav button:focus-visible,.btn:focus-visible,.sw:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.side-foot{margin-top:auto;padding:12px;border-radius:var(--r-m);background:var(--glass);border:1px solid var(--line)}
+.side-foot p{color:var(--fg2);font-size:12px;margin-bottom:10px}
+main{overflow:auto;padding:30px 36px 40px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.025em;margin-bottom:4px}
+.sub{color:var(--fg2);margin-bottom:24px}
+.page{display:none}.page.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r-m);backdrop-filter:blur(14px)}
+/* hero bridge */
+.hero{border-radius:var(--r-l);padding:28px 30px;margin-bottom:18px;background:linear-gradient(160deg,rgba(139,157,255,.12),rgba(92,225,230,.04));border:1px solid var(--line)}
+.span{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin:6px 0 22px}
+.node{display:flex;align-items:center;gap:12px}
+.node i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line)}
+.node i svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.6}
+.node b{display:block;font-weight:600}.node span{color:var(--fg2);font-size:12.5px}
+.wire{height:4px;border-radius:4px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.wire::after{content:"";position:absolute;inset:0;width:35%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--a1),var(--a2),transparent);animation:flow 2.2s linear infinite}
+.hero.down .wire::after{display:none}.hero.paused .wire::after{animation-duration:6s;opacity:.4}
+@keyframes flow{from{left:-35%}to{left:100%}}
+.status{font-size:22px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--fg2);box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.url{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.url code{font-family:"Cascadia Code",Consolas,monospace;font-size:13px;padding:8px 12px;border-radius:var(--r-s);background:rgba(0,0,0,.25);color:var(--fg);user-select:all}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.2fr 1fr}
+.stat{padding:16px 18px}.stat span{color:var(--fg2);font-size:12.5px}.stat b{display:block;margin-top:6px;font-size:15px;font-weight:600;word-break:break-word}
+.card{padding:18px 20px}.card h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row p{color:var(--fg2);font-size:12.5px;margin-top:2px}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:24px;border-radius:24px;background:rgba(255,255,255,.14);position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:linear-gradient(90deg,var(--a1),var(--a2))}.sw.on::after{transform:translateX(18px)}
+.btn{all:unset;box-sizing:border-box;max-width:100%;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:550;font-size:13.5px;background:var(--glass2);border:1px solid var(--line);color:var(--fg);transition:background .15s,transform .1s}
+.btn:hover{background:rgba(255,255,255,.14)}.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(135deg,var(--a1),var(--a2));color:#121030;border:0}.btn.pri:hover{filter:brightness(1.08)}
+.btn.bad{color:var(--bad);border-color:rgba(255,122,122,.35)}.btn.bad:hover{background:rgba(255,122,122,.12)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#mods{display:block!important}.mgrp{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2);margin:18px 2px 10px}.mgrp:first-child{margin-top:0}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.mod{padding:18px}.mod b{font-size:15px;font-weight:600}.mod p{color:var(--fg2);font-size:12.5px;margin:4px 0 14px}.mod.risky b{color:var(--warn)}
+.mod .top{display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--fg2);font-weight:500;font-size:12.5px;padding:10px 14px}
+td{padding:12px 14px;border-top:1px solid var(--line)}
+.tag{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--glass2)}.tag.ext{background:rgba(255,196,107,.15);color:var(--warn)}.tag.loc{background:rgba(110,231,183,.13);color:var(--ok)}
+.log{font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;padding:18px;height:calc(100vh - 170px);overflow:auto;color:#D6D8F5}
+.tile{padding:18px;cursor:pointer;transition:background .15s,border-color .15s}.tile:hover{background:var(--glass2);border-color:rgba(139,157,255,.4)}
+.tile b{display:block;font-weight:600;margin:12px 0 4px}.tile p{color:var(--fg2);font-size:12.5px}
+.tile i svg{width:22px;height:22px;stroke:var(--a1);fill:none;stroke-width:1.7}.tile.bad i svg{stroke:var(--bad)}
+.sec{color:var(--fg2);font-size:13px;margin:22px 0 10px}
+.check{margin-top:12px;font-size:13px;line-height:1.7}.check .ok{color:var(--ok)}.check .no{color:var(--bad)}.check em{color:var(--fg2);font-style:normal;display:block;padding-left:22px}
+.empty{padding:40px;text-align:center;color:var(--fg2)}
+#toast{position:fixed;right:24px;bottom:24px;z-index:9;padding:12px 18px;border-radius:14px;background:#231E52;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.4);transform:translateY(20px);opacity:0;transition:.25s;max-width:380px}
+#toast.show{transform:none;opacity:1}#toast.err{border-color:rgba(255,122,122,.5)}
+#modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:rgba(8,6,24,.6);backdrop-filter:blur(6px)}
+#modal.show{display:grid}#modal .box{width:400px;padding:24px;border-radius:var(--r-l);background:#1E1A45;border:1px solid var(--line)}
+#modal h3{font-size:18px;margin-bottom:8px}#modal p{color:var(--fg2);margin-bottom:20px;line-height:1.5}
+.applybar{display:none;position:sticky;top:0;z-index:3;margin-bottom:14px;padding:12px 16px;align-items:center;justify-content:space-between;gap:14px;background:rgba(40,34,92,.85)}.applybar.show{display:flex}.mod.dirty{border-color:rgba(139,157,255,.6)}.chg-wrap{display:grid;grid-template-columns:340px 1fr;gap:14px;height:calc(100vh - 170px)}.chg-list{overflow:auto;padding:6px}.ci{all:unset;display:block;width:100%;box-sizing:border-box;cursor:pointer;padding:12px 14px;border-radius:12px;margin-bottom:4px}.ci:hover{background:var(--glass)}.ci.on{background:var(--glass2);box-shadow:inset 3px 0 0 var(--a1)}.ci:focus-visible{outline:2px solid var(--a2)}.ci b{display:block;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ci span{color:var(--fg2);font-size:12px}.ci.undone b{text-decoration:line-through;color:var(--fg2)}.op{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:20px;background:rgba(139,157,255,.16);color:#C5CDFF;margin-right:6px}.op.undo{background:rgba(255,196,107,.15);color:var(--warn)}.chg-view{overflow:auto;padding:18px 20px}.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}.fhead:first-child{margin-top:0}.fhead b{font-weight:600;word-break:break-all}.fhead small{color:var(--fg2);display:block;font-size:12px;word-break:break-all}.cnt{font-size:12.5px;white-space:nowrap}.cnt .p{color:var(--ok)}.cnt .m{color:var(--bad)}.kind{font-size:11.5px;padding:2px 8px;border-radius:20px;margin-left:8px;background:var(--glass2)}.kind.created{color:var(--ok)}.kind.deleted{color:var(--bad)}.diff{width:100%;border-collapse:collapse;table-layout:fixed;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.22)}.diff td{padding:1px 10px;border:0;vertical-align:top;white-space:pre-wrap;word-break:break-all;line-height:1.55}.diff td.n{width:46px;color:#6E7299;text-align:right;user-select:none;padding-right:8px}.diff th{font-family:var(--f);font-weight:500;color:var(--fg2);text-align:left;padding:8px 10px;background:rgba(255,255,255,.04)}.diff .del .L,.diff .chg .L{background:rgba(255,122,122,.14)}.diff .add .R,.diff .chg .R{background:rgba(110,231,183,.13)}.diff .skip td{color:#6E7299;text-align:center;background:rgba(255,255,255,.03)}.note{color:var(--fg2);padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.18)}.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.filters input{all:unset;box-sizing:border-box;flex:1;min-width:200px;padding:9px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}.filters input:focus-visible{outline:2px solid var(--a2)}#offline{display:none}.down-only{display:none}body.down .down-only{display:block}body.down .up-only{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.logo-img{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}.brand{position:relative}.lang{all:unset;box-sizing:border-box;margin-left:auto;cursor:pointer;font-size:11px;font-weight:650;letter-spacing:.06em;padding:5px 8px;border-radius:8px;color:var(--fg2);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);transition:.15s}.lang:hover{color:var(--fg);border-color:rgba(255,255,255,.28)}#head{font-weight:650;letter-spacing:-.015em}</style></head>
+<body class="down">
+<div class="aurora"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-mod" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-re" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-diff" viewBox="0 0 24 24"><path d="M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 21V9M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9h6a6 6 0 0 1 6 6"/></symbol>
+</defs></svg>
+
+<div class="app">
+<aside>
+ <div class="brand"><img class="logo-img" src="icon.png" alt="" width="34" height="34"><div><b>PC Bridge</b><small id="ver">мост для агента</small></div><button class="lang" id="langBtn" onclick="setLang(LANG==='ru'?'en':'ru')">EN</button></div>
+ <nav id="nav">
+  <button data-p="home" class="on"><svg><use href="#i-home"/></svg>Обзор</button>
+  <button data-p="mods"><svg><use href="#i-mod"/></svg>Модули</button>
+  <button data-p="clients"><svg><use href="#i-users"/></svg>Подключения</button>
+  <button data-p="changes"><svg><use href="#i-diff"/></svg>Изменения</button>
+  <button data-p="log"><svg><use href="#i-log"/></svg>Журнал</button>
+  <button data-p="tools"><svg><use href="#i-tools"/></svg>Управление</button>
+ </nav>
+ <div class="side-foot"><p id="sideText">Мост не запущен</p><button class="btn pri" id="sideBtn" style="width:100%;justify-content:center" onclick="startBridge()">Запустить мост</button></div>
+</aside>
+
+<main>
+<section class="page on" id="p-home">
+ <div class="hero down" id="hero">
+  <div class="span">
+   <div class="node"><i><svg><use href="#i-ai"/></svg></i><div><b>Агент</b><span id="nodeA">ждёт адрес</span></div></div>
+   <div class="wire"></div>
+   <div class="node"><div style="text-align:right"><b>Этот компьютер</b><span id="nodeB">мост выключен</span></div><i><svg><use href="#i-pc"/></svg></i></div>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="head">Мост не запущен</span></div>
+  <div class="url up-only"><code id="url">адрес появится, когда поднимется туннель</code><button class="btn" onclick="act({do:'copy',what:'url'},'Адрес скопирован')"><svg width="16" height="16"><use href="#i-link"/></svg>Копировать адрес</button><button class="btn" onclick="act({do:'copy',what:'token'},'Токен скопирован')">Копировать токен</button></div>
+  <div class="url down-only"><p class="sub" style="margin:0 0 12px">Запустите мост, чтобы агент получил доступ к этому компьютеру.</p><button class="btn pri" onclick="startBridge()"><svg width="16" height="16" fill="#121030"><use href="#i-play"/></svg>Запустить мост</button></div>
+ </div>
+ <div class="grid g4 up-only" style="margin-bottom:14px">
+  <div class="glass stat"><span>Сервер</span><b id="s-server">—</b></div>
+  <div class="glass stat"><span>Туннель ngrok</span><b id="s-ngrok">—</b></div>
+  <div class="glass stat"><span>Последний вызов</span><b id="s-last">ещё не было</b></div>
+  <div class="glass stat"><span>Выполняется сейчас</span><b id="s-run">0</b></div>
+ </div>
+ <div class="grid g2 up-only">
+  <div class="glass card"><h3>Режим работы</h3>
+   <div class="row"><div>Пауза<p>агент временно не сможет ничего делать</p></div><button class="sw" data-k="paused" data-do="pause"></button></div>
+   <div class="row"><div>Только чтение<p>запретить изменения файлов и команды</p></div><button class="sw" data-k="readonly" data-do="readonly"></button></div>
+   <div class="row"><div>Уведомления<p>показывать, что делает агент</p></div><button class="sw" data-k="notifications" data-do="notifications"></button></div>
+   <div class="row"><div>Автозапуск<p>включать мост вместе с Windows</p></div><button class="sw" data-k="autostart" data-do="autostart"></button></div>
+  </div>
+  <div class="glass card"><h3>Проверка связи</h3><p class="sub" style="margin-bottom:14px">Сервер, туннель, адрес из интернета и токен.</p>
+   <button class="btn pri" id="chkBtn" onclick="check()">Проверить связь</button><div class="check" id="chk"></div></div>
+ </div>
+</section>
+
+<section class="page" id="p-mods"><h1>Модули</h1><p class="sub">Что агенту разрешено делать на этом компьютере. После переключения мост перезапустится.</p><div class="glass applybar" id="applybar"><span id="applyTxt"></span><div class="acts"><button class="btn" onclick="resetMods()">Отменить</button><button class="btn pri" id="applyBtn" onclick="applyMods()">Применить</button></div></div><div class="grid g3" id="mods"><div class="empty">Запустите мост, чтобы увидеть модули</div></div></section>
+
+<section class="page" id="p-clients"><h1>Подключения</h1><p class="sub">Кто обращался к мосту. Внешние адреса — это подключения через интернет.</p><div class="glass" id="clients"><div class="empty">Пока никто не подключался</div></div></section>
+
+<section class="page" id="p-changes"><h1>Изменения</h1><p class="sub">Каждое изменение файлов агентом: как было и как стало. Любое можно отменить.</p>
+ <div class="filters"><input id="chgQ" placeholder="Поиск по файлу или действию" oninput="drawList()"><button class="btn" onclick="loadChanges(true)">Обновить</button></div>
+ <div class="chg-wrap"><div class="glass chg-list" id="chgList"><div class="empty">Агент ещё не менял файлы</div></div>
+ <div class="glass chg-view" id="chgView"><div class="empty">Выберите изменение слева, чтобы увидеть, что было и что стало</div></div></div>
+</section>
+
+<section class="page" id="p-log"><h1>Журнал</h1><p class="sub">Что делал агент — в реальном времени.</p><div class="glass log" id="log"></div></section>
+
+<section class="page" id="p-tools"><h1>Управление</h1><p class="sub">Все действия без командной строки.</p>
+ <div class="sec">Мост</div><div class="grid g3">
+  <div class="glass tile" onclick="startBridge()"><i><svg><use href="#i-play"/></svg></i><b>Запустить мост</b><p>START.bat — сервер, туннель и значок в трее</p></div>
+  <div class="glass tile" onclick="act({do:'restart'},'Мост перезапускается')"><i><svg><use href="#i-re"/></svg></i><b>Перезапустить</b><p>применить новые настройки</p></div>
+  <div class="glass tile bad" onclick="stopBridge()"><i><svg><use href="#i-stop"/></svg></i><b>Остановить мост</b><p>агент потеряет доступ к ПК</p></div></div>
+ <div class="sec">Настройка</div><div class="grid g3">
+  <div class="glass tile" onclick="bat('SETTINGS.bat')"><i><svg><use href="#i-gear"/></svg></i><b>Настройки и модули</b><p>ngrok, Unity, Roblox и другие модули</p></div>
+  <div class="glass tile" onclick="bat('CONSOLE.bat')"><i><svg><use href="#i-term"/></svg></i><b>Консоль агента</b><p>вызвать инструменты вручную</p></div>
+  <div class="glass tile" onclick="tests()"><i><svg><use href="#i-test"/></svg></i><b>Запустить тесты</b><p>для разработчика, RUN_TESTS.bat</p></div></div>
+ <div class="sec">Папки</div><div class="grid g4">
+  <div class="glass tile" onclick="openp('workspace')"><i><svg><use href="#i-folder"/></svg></i><b>Рабочая папка</b><p>здесь работает агент</p></div>
+  <div class="glass tile" onclick="openp('logs')"><i><svg><use href="#i-log"/></svg></i><b>Логи</b><p>журналы и подключения</p></div>
+  <div class="glass tile" onclick="openp('root')"><i><svg><use href="#i-folder"/></svg></i><b>Папка программы</b><p>все файлы моста</p></div>
+  <div class="glass tile" onclick="openp('readme')"><i><svg><use href="#i-doc"/></svg></i><b>Инструкция</b><p>README.txt</p></div></div>
+</section>
+</main></div>
+
+<div id="toast"></div>
+<div id="modal"><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="acts" style="justify-content:flex-end"><button class="btn" id="mNo">Отмена</button><button class="btn pri" id="mYes">Да</button></div></div></div>
+
+<script>
+function ago(v){if(v==null||v==='')return '';let t=Number(v);if(!isFinite(t))return String(v);if(t>1e12)t/=1000;const d=Math.max(0,Date.now()/1000-t),en=(typeof LANG!=='undefined'&&LANG==='en');const dt=new Date(t*1000),hm=dt.toLocaleTimeString(en?'en-GB':'ru-RU',{hour:'2-digit',minute:'2-digit'});if(d<60)return en?'just now':'только что';if(d<3600)return (en?Math.floor(d/60)+' min ago':Math.floor(d/60)+' мин назад')+' · '+hm;if(dt.toDateString()===new Date().toDateString())return (en?'today ':'сегодня ')+hm;return dt.toLocaleDateString(en?'en-GB':'ru-RU',{day:'numeric',month:'short'})+' '+hm}
+const $=id=>document.getElementById(id);let S=null,page='home',feedPos=-1,modSig='',pend={},stopping=false;
+function applyBar(){const n=Object.keys(pend).length;$('applybar').classList.toggle('show',n>0);$('applyTxt').textContent='Изменено модулей: '+n+'. Мост перезапустится один раз.'}
+function resetMods(){pend={};applyBar();modSig='';refresh()}
+async function applyMods(){const b=$('applyBtn');b.disabled=1;b.textContent='Применяю…';const r=await api('action',{do:'modules',changes:pend});b.disabled=0;b.textContent='Применить';
+ if(!r.ok)return toast(r.error,1);pend={};applyBar();toast('Изменения применены — мост перезапускается');modSig=''}
+const api=(n,...a)=>window.pywebview.api[n](...a);
+function toast(t,err){const e=$('toast');e.textContent=t;e.className='show'+(err?' err':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='',3200)}
+function ask(t,p,yes,danger){$('mT').textContent=t;$('mP').textContent=p;const y=$('mYes');y.textContent=yes;y.className='btn '+(danger?'bad':'pri');$('modal').className='show';
+ return new Promise(r=>{y.onclick=()=>{$('modal').className='';r(true)};$('mNo').onclick=()=>{$('modal').className='';r(false)}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('mNo').click()});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;page=b.dataset.p;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+page));refresh()};
+async function act(body,ok){const r=await api('action',body);r.ok?toast(ok||'Готово'):toast(r.error||'Не получилось',1);tick();return r}
+async function bat(n,ok){const r=await api('bat',n);r.ok?toast(ok||('Открыт '+n)):toast(r.error,1)}
+async function openp(k){const r=await api('open_path',k);if(!r.ok)toast(r.error,1)}
+function startBridge(){if(S)return toast('Мост уже работает');bat('START.bat','Мост запускается — это займёт до минуты')}
+async function stopBridge(){if(!await ask('Остановить мост?','Агент потеряет доступ к этому компьютеру, пока вы не запустите мост снова.','Остановить',1))return;
+ stopping=true;toast('Останавливаю мост…');const r=await api('action',{do:'stop'});
+ for(let i=0;i<15;i++){await new Promise(z=>setTimeout(z,1000));const q=await api('call','/api/state');if(!q.ok){stopping=false;S=null;paint(null);return toast('Мост остановлен')}}
+ stopping=false;if(!r.ok){await bat('STOP.bat','Останавливаю через STOP.bat');}else toast('Мост не остановился — нажмите ещё раз',1)}
+async function tests(){if(await ask('Запустить тесты?','Тесты проверяют опасные команды. Если появится окно подтверждения выключения или удаления — нажмите «Запретить».','Запустить'))bat('RUN_TESTS.bat','Тесты запущены')}
+async function check(){const b=$('chkBtn');b.disabled=1;b.textContent='Проверяю…';$('chk').innerHTML='';const r=await api('call','/api/check',{});b.disabled=0;b.textContent='Проверить связь';
+ if(!r.ok)return $('chk').innerHTML='<span class="no">'+esc(r.error)+'</span>';
+ $('chk').innerHTML=(r.data.steps||[]).map(s=>'<div class="'+(s.ok?'ok':'no')+'">'+(s.ok?'✓ ':'✕ ')+esc(s.name)+' — '+esc(s.detail||'')+(s.ok?'':'<em>'+esc(s.fix||'')+'</em>')+'</div>').join('')}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.querySelectorAll('.row .sw').forEach(sw=>sw.onclick=()=>act({do:sw.dataset.do},'Сохранено'));
+function paint(s){const up=!!s;document.body.classList.toggle('down',!up);const h=$('hero');
+ h.className='hero'+(up?(s.paused?' paused':''):' down');
+ $('sideText').textContent=up?(s.paused?'Мост на паузе':'Мост работает'):'Мост не запущен';
+ $('sideBtn').textContent=up?'Остановить мост':'Запустить мост';$('sideBtn').className=up?'btn bad':'btn pri';$('sideBtn').onclick=up?stopBridge:startBridge;
+ if(!up){$('head').textContent='Мост не запущен';$('dot').style.background='var(--bad)';$('nodeA').textContent='нет доступа';$('nodeB').textContent='мост выключен';return}
+ $('ver').textContent='версия '+(s.version||'');$('head').textContent=String(s.headline||s.status||'Работает').replace(/^[\s✔✓✖✕⏸️]+/,'').replace(/^PC Bridge \S*\d\S* /,'PC Bridge ');$('dot').style.background=s.color||'var(--ok)';
+ $('url').textContent=s.url||'адрес появится, когда поднимется туннель';$('nodeA').textContent=s.url?'подключён по адресу':'ждёт адрес';$('nodeB').textContent=s.readonly?'только чтение':'полный доступ';
+ $('s-server').textContent=s.server??'—';$('s-ngrok').textContent=s.ngrok??'—';$('s-ngrok').style.color=s.ngrok_error?'var(--bad)':'';
+ $('s-last').textContent=s.last_call_text||'ещё не было';$('s-run').textContent=((s.running||0)+' '+(s.last_tool||'')).trim();
+ document.querySelectorAll('.row .sw').forEach(sw=>sw.classList.toggle('on',!!s[sw.dataset.k]))}
+
+const OPS={write_text_file:'запись',edit_file:'правка',edit_file_multi:'правки',append_file:'допись',delete_path:'удаление',move_path:'перемещение',copy_path:'копия',make_dir:'папка',extract_zip:'распаковка',make_zip:'архив',write_file_base64:'запись',undo:'отмена'};
+let CH=[],chSel='',chSig='';
+const fname=p=>String(p||'').split(/[\\/]/).pop();
+const ftime=t=>{const d=new Date((t||0)*1000);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+async function loadChanges(force){const r=await api('call','/api/changes');if(!r.ok)return;const c=r.data.changes||[],sig=JSON.stringify(c.map(x=>[x.id,x.undone]));if(sig===chSig&&!force)return;chSig=sig;CH=c;drawList();if(chSel&&force)openChange(chSel)}
+function drawList(){const q=($('chgQ').value||'').toLowerCase();const c=CH.filter(x=>!q||(x.op+' '+(OPS[x.op]||'')+' '+x.paths.join(' ')).toLowerCase().includes(q));
+ $('chgList').innerHTML=c.length?c.map(x=>'<button class="ci'+(x.id===chSel?' on':'')+(x.undone?' undone':'')+'" data-id="'+esc(x.id)+'"><b>'+esc(x.paths.length?fname(x.paths[0])+(x.paths.length>1?' и ещё '+(x.paths.length-1):''):x.op)+'</b><span><span class="op'+(x.is_undo?' undo':'')+'">'+esc(OPS[x.op]||x.op)+'</span>'+ftime(x.time)+(x.undone?' · отменено':'')+'</span></button>').join(''):'<div class="empty">'+(CH.length?'Ничего не нашлось':'Агент ещё не менял файлы')+'</div>';
+ $('chgList').querySelectorAll('.ci').forEach(b=>b.onclick=()=>openChange(b.dataset.id))}
+function diffTable(rows){return '<table class="diff"><colgroup><col style="width:46px"><col><col style="width:46px"><col></colgroup><tr><th colspan="2">Было</th><th colspan="2">Стало</th></tr>'+rows.map(r=>r.t==='skip'?'<tr class="skip"><td colspan="4">… без изменений …</td></tr>':
+ '<tr class="'+r.t+'"><td class="n">'+(r.ln??'')+'</td><td class="L">'+esc(r.l??'')+'</td><td class="n">'+(r.rn??'')+'</td><td class="R">'+esc(r.r??'')+'</td></tr>').join('')+'</table>'}
+async function openChange(id){chSel=id;drawList();const x=CH.find(c=>c.id===id);const v=$('chgView');v.innerHTML='<div class="empty">Загружаю…</div>';
+ const r=await api('call','/api/diff?id='+encodeURIComponent(id));if(!r.ok)return v.innerHTML='<div class="note">'+esc(r.error)+'</div>';
+ const files=r.data.files||[];const KIND={created:'создан',deleted:'удалён',changed:'изменён'};
+ let h='<div class="fhead"><div><b>'+esc(OPS[x?.op]||x?.op||'')+'</b><small>'+(x?ftime(x.time):'')+(x?.undone?' · уже отменено':'')+'</small></div>'+(x&&!x.undone&&!x.is_undo?'<button class="btn bad" onclick="undoChange(\''+esc(id)+'\')">Отменить это изменение</button>':'')+'</div>';
+ h+=files.length?files.map(f=>'<div class="fhead"><div><b>'+esc(f.name)+(f.kind?'<span class="kind '+f.kind+'">'+(KIND[f.kind]||f.kind)+'</span>':'')+'</b><small>'+esc(f.path)+(f.later?' · потом файл менялся ещё, показан именно этот шаг':'')+'</small></div>'+(f.rows?'<span class="cnt"><span class="p">+'+f.added+'</span> <span class="m">−'+f.removed+'</span></span>':'')+'</div>'+
+  (f.note?'<div class="note">'+esc(f.note)+'</div>':(f.rows&&f.rows.length?diffTable(f.rows):'<div class="note">Содержимое не изменилось</div>'))).join(''):'<div class="note">Нет данных о файлах этого изменения</div>';
+ v.innerHTML=h}
+async function undoChange(id){if(!await ask('Отменить изменение?','Файлы вернутся к состоянию до этого шага. Текущая версия сохранится — отмену тоже можно отменить.','Отменить',1))return;
+ const r=await api('call','/api/undo',{ids:[id]});if(!r.ok||r.data.error)return toast((r.data&&r.data.error)||r.error,1);toast('Изменение отменено');await loadChanges(true)}
+async function refresh(){if(!S)return;
+ if(page==='changes')loadChanges();
+ if(page==='mods'){const m=S.modules||[],sig=JSON.stringify(m)+JSON.stringify(pend);if(sig===modSig)return;modSig=sig;
+  const card=x=>{const on=x.key in pend?pend[x.key]:x.on;return '<div class="glass mod'+(x.risky?' risky':'')+(x.key in pend?' dirty':'')+'"><div class="top"><b>'+esc(x.name)+'</b><button class="sw'+(on?' on':'')+'" data-key="'+esc(x.key)+'" aria-label="'+esc(x.name)+'"></button></div><p>'+(x.key in pend?'будет '+(on?'включён':'выключен')+' после применения':(on?'включён':'выключен'))+(x.risky?' · даёт агенту больше власти':'')+'</p></div>'};const grp=(t,g)=>{const l=m.filter(x=>(x.group||'pc')===g).sort((a,b)=>(b.risky?1:0)-(a.risky?1:0));return l.length?'<h2 class="mgrp">'+t+'</h2><div class="mgrid">'+l.map(card).join('')+'</div>':''};$('mods').innerHTML=grp('Компьютер','pc')+grp('Приложения','apps');
+  $('mods').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const x=m.find(q=>q.key===b.dataset.key);const cur=b.dataset.key in pend?pend[b.dataset.key]:x.on;if(!cur===x.on)delete pend[x.key];else pend[x.key]=!cur;applyBar();refresh()})}
+ if(page==='clients'){const r=await api('call','/api/clients');const c=(r.ok&&r.data.clients)||[];
+  $('clients').innerHTML=c.length?'<table><tr><th>Адрес</th><th>Откуда</th><th>Программа</th><th>Вызовов</th><th>Последний раз</th></tr>'+c.map(x=>{const ext=x.external??!/^(127\.|::1|localhost)/.test(x.ip||'');
+  return '<tr><td>'+esc(x.ip)+'</td><td><span class="tag '+(ext?'ext':'loc')+'">'+(ext?'из интернета':'этот ПК')+'</span></td><td>'+esc(x.agent||x.user_agent||x.client||'')+'</td><td>'+esc(x.count??x.calls??'')+'</td><td>'+esc(ago(x.last||x.last_seen))+'</td></tr>'}).join('')+'</table>':'<div class="empty">Пока никто не подключался</div>'}
+ if(page==='log'){const r=await api('call','/api/feed?pos='+feedPos);if(r.ok){const L=$('log'),end=L.scrollTop+L.clientHeight>=L.scrollHeight-20;if(feedPos<0)L.textContent='';L.textContent+=r.data.text||'';feedPos=r.data.pos??feedPos;if(end)L.scrollTop=L.scrollHeight}}}
+async function tick(){if(stopping)return;const r=await api('call','/api/state');S=r.ok?r.data:null;if(!S)feedPos=-1;paint(S);refresh()}
+window.addEventListener('pywebviewready',()=>{tick();setInterval(tick,2000)});
+</script><script>const I18N={"мост для агента": "bridge for the agent", "Обзор": "Overview", "Модули": "Modules", "Подключения": "Connections", "Изменения": "Changes", "Журнал": "Log", "Управление": "Control", "Мост не запущен": "Bridge is not running", "Запустить мост": "Start bridge", "Агент": "Agent", "ждёт адрес": "waiting for address", "Этот компьютер": "This computer", "мост выключен": "bridge is off", "адрес появится, когда поднимется туннель": "the address appears when the tunnel is up", "Адрес скопирован": "Address copied", "Копировать адрес": "Copy address", "Токен скопирован": "Token copied", "Копировать токен": "Copy token", "Запустите мост, чтобы агент получил доступ к этому компьютеру": "Start the bridge so the agent can reach this computer", "Сервер": "Server", "Туннель ngrok": "ngrok tunnel", "Последний вызов": "Last call", "ещё не было": "none yet", "Выполняется сейчас": "Running now", "Режим работы": "Mode", "Пауза": "Pause", "агент временно не сможет ничего делать": "the agent temporarily can't do anything", "Только чтение": "Read only", "запретить изменения файлов и команды": "block file changes and commands", "Уведомления": "Notifications", "показывать, что делает агент": "show what the agent is doing", "Автозапуск": "Autostart", "включать мост вместе с Windows": "start the bridge with Windows", "Проверка связи": "Connection check", "Сервер, туннель, адрес из интернета и токен": "Server, tunnel, public address and token", "Проверить связь": "Check connection", "Что агенту разрешено делать на этом компьютере. После переключения мост перезапустится.": "What the agent may do on this computer. The bridge restarts after changes.", "Отменить": "Discard", "Применить": "Apply", "Запустите мост, чтобы увидеть модули": "Start the bridge to see modules", "Кто обращался к мосту. Внешние адреса — это подключения через интернет.": "Who accessed the bridge. External addresses are connections over the internet.", "Пока никто не подключался": "Nobody has connected yet", "Каждое изменение файлов агентом: как было и как стало. Любое можно отменить.": "Every file change by the agent: before and after. Any of them can be undone.", "Поиск по файлу или действию": "Search by file or action", "Обновить": "Refresh", "Агент ещё не менял файлы": "The agent hasn't changed any files yet", "Выберите изменение слева, чтобы увидеть, что было и что стало": "Pick a change on the left to see before and after", "Что делал агент — в реальном времени": "What the agent did, live", "Все действия без командной строки": "Everything without the command line", "Мост": "Bridge", "сервер, туннель и значок в трее": "server, tunnel and tray icon", "Мост перезапускается": "Bridge is restarting", "Перезапустить": "Restart", "применить новые настройки": "apply new settings", "Остановить мост": "Stop bridge", "агент потеряет доступ к ПК": "the agent loses access to the PC", "Настройка": "Setup", "Настройки и модули": "Settings and modules", "ngrok, Unity, Roblox и другие модули": "ngrok, Unity, Roblox and other modules", "Консоль агента": "Agent console", "вызвать инструменты вручную": "call tools by hand", "Запустить тесты": "Run tests", "для разработчика, RUN_TESTS.bat": "for developers, RUN_TESTS.bat", "Папки": "Folders", "Рабочая папка": "Workspace", "здесь работает агент": "where the agent works", "Логи": "Logs", "журналы и подключения": "logs and connections", "Папка программы": "App folder", "все файлы моста": "all bridge files", "Инструкция": "Guide", "Отмена": "Cancel", "Да": "Yes", "Изменено модулей": "Modules changed", "Мост перезапустится один раз": "The bridge will restart once", "Применяю…": "Applying…", "Изменения применены — мост перезапускается": "Applied, the bridge is restarting", "Готово": "Done", "Не получилось": "Failed", "Открыт": "Opened", "Мост уже работает": "The bridge is already running", "Мост запускается — это займёт до минуты": "The bridge is starting, up to a minute", "Агент потеряет доступ к этому компьютеру, пока вы не запустите мост снова.": "The agent loses access to this computer until you start the bridge again.", "Остановить": "Stop", "Останавливаю мост…": "Stopping the bridge…", "Мост остановлен": "Bridge stopped", "Мост не остановился — нажмите ещё раз": "The bridge didn't stop, press again", "Запустить": "Run", "Тесты запущены": "Tests started", "Проверяю…": "Checking…", "Сохранено": "Saved", "Мост на паузе": "Bridge is paused", "Мост работает": "Bridge is running", "нет доступа": "no access", "Работает": "Running", "подключён по адресу": "connected via address", "только чтение": "read only", "полный доступ": "full access", "Ничего не нашлось": "Nothing found", "Было": "Before", "Стало": "After", "Загружаю…": "Loading…", "Отменить это изменение": "Undo this change", "Содержимое не изменилось": "Content didn't change", "Нет данных о файлах этого изменения": "No file data for this change", "Отменить изменение": "Undo change", "Изменение отменено": "Change undone", "создан": "created", "удалён": "deleted", "изменён": "changed", "отменено": "undone", "уже отменено": "already undone", "запись": "write", "правка": "edit", "правки": "edits", "допись": "append", "удаление": "delete", "перемещение": "move", "копия": "copy", "папка": "folder", "распаковка": "unzip", "архив": "zip", "отмена": "undo", "Компьютер": "Computer", "Приложения": "Apps", "Адрес": "Address", "Откуда": "From", "Программа": "Client", "Вызовов": "Calls", "Последний раз": "Last seen", "из интернета": "internet", "этот ПК": "this PC", "включён": "on", "выключен": "off", "Интернет": "Internet", "Скриншоты": "Screenshots", "Мышь и клавиатура": "Mouse and keyboard", "Буфер, файлы, процессы": "Clipboard, files, processes", "Командная строка": "Command line", "Весь диск": "Whole disk", "Тесты проверяют опасные команды. Если появится окно подтверждения выключения или удаления — нажмите «Запретить».": "Tests check dangerous commands. If a shutdown or delete confirmation appears, press «Deny»."},I18RX=[["^версия (.*)$", "version $1"], ["^PC Bridge (\\S+) работает(.*)$", "PC Bridge $1 is running$2"], ["^PC Bridge работает(.*)$", "PC Bridge is running$1"], ["^Изменено модулей: (\\d+)(.*)$", "Modules changed: $1$2"], ["^будет включён после применения(.*)$", "will be on after apply$1"], ["^будет выключен после применения(.*)$", "will be off after apply$1"], [" · даёт агенту больше власти$", " · gives the agent more power"], ["^включён ·", "on ·"], ["^выключен ·", "off ·"], [" и ещё (\\d+)", " and $1 more"], ["… без изменений …", "… unchanged …"], ["^Пауза - агент ничего не может делать$", "Paused: the agent can't do anything"]];
+let LANG=localStorage.getItem('pcb_lang')||'ru';const _orig=new WeakMap(),_oattr=new WeakMap();
+function trS(s){if(LANG==='ru'||!s)return s;const t=s.trim();if(!t)return s;let r=I18N[t];if(r===undefined){const k=t.replace(/[\s:.!?…]+$/,'');if(I18N[k]!==undefined)r=I18N[k]+t.slice(k.length)}
+if(r===undefined){r=t;for(const [a,b] of I18RX)r=r.replace(new RegExp(a),b)}return s.replace(t,r)}
+let _busy=false;function trNode(root){if(_busy)return;_busy=true;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode&&/^(SCRIPT|STYLE|PRE|CODE)$/.test(n.parentNode.nodeName)||n.parentNode.closest&&n.parentNode.closest('.diff,.feed,#feed,#log')?2:1});let n;
+while(n=w.nextNode()){if(!/[А-яЁёA-Za-z]/.test(n.nodeValue))continue;let r=_orig.get(n);if(!r||(n.nodeValue!==r.o&&n.nodeValue!==r.t)){r={o:n.nodeValue};_orig.set(n,r)}const v=trS(r.o);r.t=v;if(n.nodeValue!==v)n.nodeValue=v}
+(root.querySelectorAll?root:document).querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>{let m=_oattr.get(e)||{};for(const a of ['placeholder','aria-label','title']){const cur=e.getAttribute(a);if(cur==null)continue;if(m[a]===undefined||(cur!==m[a]&&cur!==m['t'+a]))m[a]=cur;const v=trS(m[a]);m['t'+a]=v;if(cur!==v)e.setAttribute(a,v)}_oattr.set(e,m)})}finally{_busy=false}}
+function setLang(l){LANG=l;localStorage.setItem('pcb_lang',l);document.documentElement.lang=l;const b=document.getElementById('langBtn');if(b)b.textContent=l==='ru'?'EN':'RU';trNode(document.body)}
+new MutationObserver(()=>{if(!_busy)trNode(document.body)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+const _toast=window.toast;if(typeof _toast==='function')window.toast=(m,e)=>_toast(trS(String(m)),e);
+setLang(LANG);</script></body></html>
